@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Weather Impact Analysis</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 10px; background-color: #f7f7f7; }
+    h2 { text-align: center; margin-bottom: 10px; color: #008000; }
+    .chart-container { width: 85%; margin: 10px auto; padding: 10px; background-color: #ffffff; border-radius: 10px; box-shadow: 0px 4px 10px rgba(0,0,0,0.1); }
+    canvas { display: block; width: 100% !important; height: 500px !important; } /* Taller for Polar Area Chart */
+    @media (max-width: 768px) { .chart-container { width: 90%; } }
+    .home-link { display: block; text-align: center; margin-bottom: 20px; font-size: 1.2em; text-decoration: none; color: #007bff; }
+  </style>
+</head>
+<body>
+<a th:href="@{/home}" class="home-link">← Back to Dashboard</a>
+<h2>Weather Impact on Delays</h2>
+
+<div class="chart-container" style="max-width: 600px;">
+  <h3>Average Arrival Delay per Weather Condition</h3>
+  <canvas id="weatherImpactChart"></canvas>
+</div>
+
+<script th:inline="javascript">
+  async function fetchData(url) {
+      const response = await fetch(url);
+      return await response.json();
+  }
+
+  async function renderCharts() {
+      // --- Weather Impact on Delays (Avg Arrival Delay per Weather Condition) ---
+      const weatherImpact = await fetchData("/api/analytics/weather-impact");
+
+      new Chart(document.getElementById('weatherImpactChart'), {
+          type: 'polarArea', // Good for showing distribution and magnitude
+          data: {
+              labels: Object.keys(weatherImpact),
+              datasets: [{
+                  label: 'Avg Delay (min)',
+                  data: Object.values(weatherImpact),
+                  backgroundColor: [
+                      'rgba(75, 192, 192, 0.6)', // Light Rain
+                      'rgba(255, 159, 64, 0.6)', // Heavy Storm
+                      'rgba(54, 162, 235, 0.6)', // Clear Sky
+                      'rgba(255, 206, 86, 0.6)', // Fog/Mist
+                      'rgba(153, 102, 255, 0.6)' // Snow
+                  ],
+                  borderColor: '#fff',
+                  borderWidth: 1
+              }]
+          },
+          options: {
+              responsive: true,
+              scales: { r: { suggestedMin: 0 } },
+              plugins: { legend: { position: 'right' } }
+          }
+      });
+  }
+
+  renderCharts();
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Airline Performance Analysis</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* ... (Your original CSS for body, h2, chart-container, canvas) ... */
+    body { font-family: Arial, sans-serif; margin: 10px; background-color: #f7f7f7; }
+    h2 { text-align: center; margin-bottom: 10px; }
+    .chart-container { width: 75%; margin: 10px auto; padding: 10px; background-color: #ffffff; border-radius: 10px; box-shadow: 0px 4px 10px rgba(0,0,0,0.1); }
+    canvas { display: block; width: 100% !important; height: 400px !important; } /* Reduced height for better fit */
+    @media (max-width: 768px) { .chart-container { width: 90%; } }
+    .home-link { display: block; text-align: center; margin-bottom: 20px; font-size: 1.2em; text-decoration: none; color: #007bff; }
+  </style>
+</head>
+<body>
+<a th:href="@{/home}" class="home-link">← Back to Dashboard</a>
+<h2>Airline Delay Performance</h2>
+
+<div class="chart-container">
+  <h3>Average Departure Delay per Airline</h3>
+  <canvas id="avgDepartureChart"></canvas>
+</div>
+<div class="chart-container">
+  <h3>Average Arrival Delay per Airline</h3>
+  <canvas id="avgArrivalChart"></canvas>
+</div>
+
+<script th:inline="javascript">
+  async function fetchData(url) {
+      const response = await fetch(url);
+      return await response.json();
+  }
+
+  async function renderCharts() {
+      // --- 1. Avg Departure Delay ---
+      const avgDeparture = await fetchData("/api/analytics/avg-departure-delay");
+      new Chart(document.getElementById('avgDepartureChart'), {
+          type: 'bar',
+          data: {
+              labels: Object.keys(avgDeparture),
+              datasets: [{
+                  label: 'Avg Departure Delay (min)',
+                  data: Object.values(avgDeparture),
+                  backgroundColor: 'rgba(54, 162, 235, 0.6)'
+              }]
+          },
+          options: { responsive: true, scales: { y: { beginAtZero: true } } }
+      });
+
+      // --- 2. Avg Arrival Delay ---
+      const avgArrival = await fetchData("/api/analytics/avg-arrival-delay");
+      new Chart(document.getElementById('avgArrivalChart'), {
+          type: 'bar',
+          data: {
+              labels: Object.keys(avgArrival),
+              datasets: [{
+                  label: 'Avg Arrival Delay (min)',
+                  data: Object.values(avgArrival),
+                  backgroundColor: 'rgba(255, 99, 132, 0.6)'
+              }]
+          },
+          options: { responsive: true, scales: { y: { beginAtZero: true } } }
+      });
+  }
+
+  renderCharts();
+</script>
+</body>
+</html>

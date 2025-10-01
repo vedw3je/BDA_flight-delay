@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Flight Analytics - Main Dashboard</title>
+  <style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background-color: #f7f7f7;
+        text-align: center;
+    }
+
+    h1 {
+        color: #333;
+        margin-bottom: 30px;
+    }
+
+    .button-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .nav-button {
+        background-color: #007bff;
+        color: white;
+        padding: 15px 30px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        width: 250px;
+    }
+
+    .nav-button:hover {
+        background-color: #0056b3;
+        transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+<h1>Flight Delay Analysis Dashboard</h1>
+
+<div class="button-container">
+  <a th:href="@{airline-performance}" class="nav-button">Airline Delay Performance</a>
+  <a th:href="@{airport-delays}" class="nav-button">Worst Airport Delays</a>
+  <a th:href="@{weather-impact}" class="nav-button">Weather Impact Analysis</a>
+  <a th:href="@{flight-volume}" class="nav-button">Flight Volume & Distance</a>
+</div>
+
+</body>
+</html>

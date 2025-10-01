@@ -7,7 +7,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class FlightStreamingApplication implements CommandLineRunner {
+public class FlightStreamingApplication  {
 	@Autowired
 	private FlightService flightService;
 
@@ -15,9 +15,9 @@ public class FlightStreamingApplication implements CommandLineRunner {
 		SpringApplication.run(FlightStreamingApplication.class, args);
 	}
 
-	@Override
-	public void run(String... args) throws Exception {
-		flightService.produceFlightsFromCSV("dataset.csv");
-	}
+//	@Override
+//	public void run(String... args) throws Exception {
+//		flightService.produceFlightsFromCSV("dataset.csv");
+//	}
 
 }

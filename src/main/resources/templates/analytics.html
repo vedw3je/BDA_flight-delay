@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Flight Analytics Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 10px;
+      background-color: #f7f7f7;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .chart-container {
+      width: 75%;
+      margin: 10px auto;
+      padding: 10px;
+      background-color: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+    }
+
+    canvas {
+      display: block;
+      width: 100% !important;
+      height: 800px !important;
+    }
+
+    @media (max-width: 768px) {
+      .chart-container {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+<h2>Flight Analytics Dashboard</h2>
+
+<div class="chart-container">
+  <canvas id="avgDepartureChart"></canvas>
+</div>
+<div class="chart-container">
+  <canvas id="avgArrivalChart"></canvas>
+</div>
+<div class="chart-container">
+  <canvas id="worstAirportsChart"></canvas>
+</div>
+<div class="chart-container">
+  <canvas id="weatherImpactChart"></canvas>
+</div>
+
+<script>
+  async function fetchData(url) {
+      const response = await fetch(url);
+      return await response.json();
+  }
+
+  async function renderCharts() {
+      // Avg Departure Delay
+      const avgDeparture = await fetchData("/api/analytics/avg-departure-delay");
+      new Chart(document.getElementById('avgDepartureChart'), {
+          type: 'bar',
+          data: {
+              labels: Object.keys(avgDeparture),
+              datasets: [{
+                  label: 'Avg Departure Delay (min)',
+                  data: Object.values(avgDeparture),
+                  backgroundColor: 'rgba(54, 162, 235, 0.6)'
+              }]
+          },
+          options: {
+              responsive: true,
+              plugins: { legend: { display: true } }
+          }
+      });
+
+      // Avg Arrival Delay
+      const avgArrival = await fetchData("/api/analytics/avg-arrival-delay");
+      new Chart(document.getElementById('avgArrivalChart'), {
+          type: 'bar',
+          data: {
+              labels: Object.keys(avgArrival),
+              datasets: [{
+                  label: 'Avg Arrival Delay (min)',
+                  data: Object.values(avgArrival),
+                  backgroundColor: 'rgba(255, 99, 132, 0.6)'
+              }]
+          },
+          options: { responsive: true }
+      });
+
+      // Worst Airports
+      const worstAirports = await fetchData("/api/analytics/worst-airports");
+      new Chart(document.getElementById('worstAirportsChart'), {
+          type: 'bar',
+          data: {
+              labels: Object.keys(worstAirports),
+              datasets: [{
+                  label: 'Avg Arrival Delay (min)',
+                  data: Object.values(worstAirports),
+                  backgroundColor: 'rgba(255, 206, 86, 0.6)'
+              }]
+          },
+          options: { responsive: true }
+      });
+
+      // Weather Impact
+      const weatherImpact = await fetchData("/api/analytics/weather-impact");
+      new Chart(document.getElementById('weatherImpactChart'), {
+          type: 'pie',
+          data: {
+              labels: Object.keys(weatherImpact),
+              datasets: [{
+                  label: 'Avg Delay by Weather',
+                  data: Object.values(weatherImpact),
+                  backgroundColor: ['#ff6384','#36a2eb','#ffce56','#4bc0c0','#9966ff']
+              }]
+          },
+          options: { responsive: true }
+      });
+  }
+
+  renderCharts();
+</script>
+</body>
+</html>

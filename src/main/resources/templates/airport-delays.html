@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Worst Airports Delay Analysis</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 10px; background-color: #f7f7f7; }
+    h2 { text-align: center; margin-bottom: 10px; color: #cc0000; }
+    .chart-container { width: 75%; margin: 10px auto; padding: 10px; background-color: #ffffff; border-radius: 10px; box-shadow: 0px 4px 10px rgba(0,0,0,0.1); }
+    canvas { display: block; width: 100% !important; height: 400px !important; }
+    @media (max-width: 768px) { .chart-container { width: 90%; } }
+    .home-link { display: block; text-align: center; margin-bottom: 20px; font-size: 1.2em; text-decoration: none; color: #007bff; }
+  </style>
+</head>
+<body>
+<a th:href="@{/home}" class="home-link">← Back to Dashboard</a>
+<h2>Top 5 Worst Airports by Delay</h2>
+
+<div class="chart-container">
+  <h3>Average Arrival Delay at Destination Airport</h3>
+  <canvas id="worstAirportsChart"></canvas>
+</div>
+
+<script th:inline="javascript">
+  async function fetchData(url) {
+      const response = await fetch(url);
+      return await response.json();
+  }
+
+  async function renderCharts() {
+      // --- Worst Airports (Top 5 by Avg Arrival Delay) ---
+      const worstAirports = await fetchData("/api/analytics/worst-airports");
+
+      new Chart(document.getElementById('worstAirportsChart'), {
+          type: 'bar', // Using horizontal bar to better display rankings
+          data: {
+              labels: Object.keys(worstAirports),
+              datasets: [{
+                  label: 'Avg Arrival Delay (min)',
+                  data: Object.values(worstAirports),
+                  backgroundColor: 'rgba(255, 99, 132, 0.8)',
+                  borderColor: 'rgba(255, 99, 132, 1)',
+                  borderWidth: 1
+              }]
+          },
+          options: {
+              indexAxis: 'y', // Makes the bars horizontal
+              responsive: true,
+              plugins: { title: { display: true, text: 'Top 5 Most Delayed Airports' } },
+              scales: { x: { beginAtZero: true } }
+          }
+      });
+  }
+
+  renderCharts();
+</script>
+</body>
+</html>
