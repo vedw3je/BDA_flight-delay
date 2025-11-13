@@ -30,6 +30,11 @@ public class DashboardController {
         return "weather-impact";
     }
 
+    @GetMapping("/live")
+    public String liveDashboard() {
+        return "live_dashboard"; // maps to templates/live_dashboard.html
+    }
+
     @GetMapping("/flight-volume")
     public String flightVolume() {
         return "flight-volume";

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Live Flight Analytics</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      margin: 20px;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    .stats {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .chart-container {
+      width: 80%;
+      margin: 0 auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+<h2>✈️ Live Flight Stream Dashboard</h2>
+
+<div class="stats">
+  <h3>Total Flights Processed: <span id="totalFlights">0</span></h3>
+  <h3>Average Delay: <span id="avgDelay">0</span> minutes</h3>
+  <h3>Airlines Tracked: <span id="airlineCount">0</span></h3>
+</div>
+
+<div class="chart-container">
+  <canvas id="delayChart"></canvas>
+</div>
+
+<script>
+  const ctx = document.getElementById('delayChart');
+  let chart;
+
+  async function fetchData() {
+      const [statsRes, delayRes] = await Promise.all([
+          fetch('/api/live/stats'),
+          fetch('/api/live/avg-delay')
+      ]);
+
+      const stats = await statsRes.json();
+      const delayData = await delayRes.json();
+
+      document.getElementById("totalFlights").textContent = stats.totalFlights;
+      document.getElementById("avgDelay").textContent = stats.averageDelay.toFixed(2);
+      document.getElementById("airlineCount").textContent = stats.airlineCount;
+
+      const labels = Object.keys(delayData);
+      const values = Object.values(delayData);
+
+      if (chart) {
+          chart.data.labels = labels;
+          chart.data.datasets[0].data = values;
+          chart.update();
+      } else {
+          chart = new Chart(ctx, {
+              type: 'bar',
+              data: {
+                  labels: labels,
+                  datasets: [{
+                      label: 'Avg Delay (min)',
+                      data: values,
+                      backgroundColor: 'rgba(75, 192, 192, 0.6)'
+                  }]
+              },
+              options: {
+                  scales: { y: { beginAtZero: true } }
+              }
+          });
+      }
+  }
+
+  // Fetch data every 3 seconds
+  setInterval(fetchData, 3000);
+  fetchData();
+</script>
+
+</body>
+</html>
